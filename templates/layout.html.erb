@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= h(title) %><% if title != site.title %> - <%= h(site.title) %><% end %></title>
+  <% if site.site_description && !site.site_description.empty? %>
+  <meta name="description" content="<%= h(site.site_description) %>">
+  <% end %>
+  <% if site.favicon_url %>
+  <link rel="icon" href="<%= url_for(site.favicon_url) %>">
+  <% end %>
+  <link rel="stylesheet" href="<%= url_for("/assets/css/archive.css") %>">
+  <link rel="stylesheet" href="<%= url_for("/assets/css/topic-list.css") %>">
+  <link rel="stylesheet" href="<%= url_for("/assets/css/topic.css") %>">
+  <link rel="stylesheet" href="<%= url_for("/assets/css/post.css") %>">
+  <link rel="stylesheet" href="<%= url_for("/assets/css/responsive.css") %>">
+</head>
+<body class="<%= page_class %>">
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="<%= url_for("/index.html") %>" class="site-logo">
+        <% if site.logo_url %>
+        <img src="<%= url_for(site.logo_url) %>" alt="<%= h(site.title) %>" class="logo-img">
+        <% else %>
+        <span class="logo-text"><%= h(site.title) %></span>
+        <% end %>
+      </a>
+
+      <button class="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="site-nav" role="navigation">
+        <a href="<%= url_for("/index.html") %>" class="nav-link">Latest</a>
+        <a href="<%= url_for("/categories/index.html") %>" class="nav-link">Categories</a>
+        <a href="<%= url_for("/search/index.html") %>" class="nav-link">Search</a>
+      </nav>
+    </div>
+  </header>
+
+  <% if breadcrumbs && !breadcrumbs.empty? %>
+  <nav class="breadcrumbs" aria-label="Breadcrumbs">
+    <div class="breadcrumbs-inner">
+      <a href="<%= url_for("/index.html") %>">Home</a>
+      <% breadcrumbs.each do |crumb| %>
+        <span class="breadcrumb-sep" aria-hidden="true">/</span>
+        <% if crumb[:url] %>
+        <a href="<%= url_for(crumb[:url] + "/index.html") %>"><%= h(crumb[:name]) %></a>
+        <% else %>
+        <span class="breadcrumb-current" aria-current="page"><%= h(crumb[:name]) %></span>
+        <% end %>
+      <% end %>
+    </div>
+  </nav>
+  <% end %>
+
+  <% if page_class == "topic-list-page" && (!defined?(page) || page == 1) && breadcrumbs.empty? %>
+  <div class="archive-banner">
+    <div class="archive-banner-inner">
+      <div class="archive-banner-icon" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 8v13H3V8"/>
+          <path d="M1 3h22v5H1z"/>
+          <path d="M10 12h4"/>
+        </svg>
+      </div>
+      <div class="archive-banner-content">
+        <p class="archive-banner-title">Community Archive</p>
+        <p class="archive-banner-description">This is a read-only archive of <strong><%= h(site.title) %></strong>. Content is preserved for reference but new posts and replies are no longer accepted.</p>
+      </div>
+    </div>
+  </div>
+  <% end %>
+
+  <main class="site-main">
+    <div class="main-inner" data-pagefind-body>
+      <%= content %>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p>Archive of <strong><%= h(site.title) %></strong> &mdash; Generated as a static archive</p>
+    </div>
+  </footer>
+
+  <script src="<%= url_for("/assets/js/archive.js") %>"></script>
+</body>
+</html>

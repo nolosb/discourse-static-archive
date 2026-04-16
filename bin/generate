@@ -1,0 +1,82 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require "optparse"
+require "yaml"
+
+$LOAD_PATH.unshift(File.expand_path("../lib", __dir__))
+require "archive"
+
+options = {}
+
+OptionParser.new do |opts|
+  opts.banner = "Usage: bin/generate [options]"
+  opts.separator ""
+  opts.separator "Generate a static HTML archive from a Discourse database."
+  opts.separator ""
+
+  opts.on("-c", "--config FILE", "Configuration file (default: config.yml)") do |v|
+    options[:config_file] = v
+  end
+  opts.on("-d", "--db NAME", "Database name") { |v| options[:db_name] = v }
+  opts.on("-H", "--host HOST", "Database host (default: localhost)") { |v| options[:db_host] = v }
+  opts.on("-P", "--port PORT", Integer, "Database port (default: 5432)") { |v| options[:db_port] = v }
+  opts.on("-U", "--user USER", "Database user") { |v| options[:db_user] = v }
+  opts.on("-W", "--password PASS", "Database password") { |v| options[:db_password] = v }
+  opts.on("-o", "--output PATH", "Output directory (default: ./output)") { |v| options[:output_path] = v }
+  opts.on("-u", "--uploads-path PATH", "Path to Discourse uploads directory") { |v| options[:uploads_path] = v }
+  opts.on("-b", "--base-url URL", "Base URL for generated links") { |v| options[:base_url] = v }
+  opts.on("--topics-per-page N", Integer, "Topics per page (default: 30)") { |v| options[:topics_per_page] = v }
+  opts.on("--posts-per-page N", Integer, "Posts per page (default: 20)") { |v| options[:posts_per_page] = v }
+  opts.on("--site-domain DOMAIN", "Original site domain for link rewriting") { |v| options[:site_domain] = v }
+  opts.on("--avatars MODE", "Avatar mode: 'letters' (default) or 'images'") { |v| options[:avatars] = v }
+  opts.on("-h", "--help", "Show this help") do
+    puts opts
+    exit
+  end
+end.parse!
+
+# Load config file
+config_file = options[:config_file] || "config.yml"
+file_config = if File.exist?(config_file)
+  YAML.safe_load_file(config_file, symbolize_names: true) || {}
+else
+  {}
+end
+
+# Merge: CLI options override config file
+config = {
+  database: {
+    name: options[:db_name] || file_config.dig(:database, :name) || "discourse",
+    host: options[:db_host] || file_config.dig(:database, :host) || "localhost",
+    port: options[:db_port] || file_config.dig(:database, :port) || 5432,
+    user: options[:db_user] || file_config.dig(:database, :user),
+    password: options[:db_password] || file_config.dig(:database, :password),
+  },
+  output_path: options[:output_path] || file_config.dig(:output, :path) || "./output",
+  base_url: options[:base_url] || file_config.dig(:output, :base_url) || "",
+  uploads_path: options[:uploads_path] || file_config.dig(:discourse, :uploads_path),
+  site_domain: options[:site_domain] || file_config.dig(:discourse, :site_domain),
+  topics_per_page: options[:topics_per_page] || file_config.dig(:pagination, :topics_per_page) || 30,
+  posts_per_page: options[:posts_per_page] || file_config.dig(:pagination, :posts_per_page) || 20,
+  avatars: options[:avatars] || file_config.dig(:discourse, :avatars) || "letters",
+}
+
+puts "Discourse Static Archive Generator"
+puts "=" * 40
+puts "Database: #{config[:database][:name]}@#{config[:database][:host]}:#{config[:database][:port]}"
+puts "Output:   #{config[:output_path]}"
+puts
+
+begin
+  generator = Archive::Generator.new(config)
+  generator.generate
+rescue PG::ConnectionBad => e
+  $stderr.puts "Error: Could not connect to database: #{e.message}"
+  $stderr.puts "Check your database connection settings."
+  exit 1
+rescue => e
+  $stderr.puts "Error: #{e.message}"
+  $stderr.puts e.backtrace.first(5).join("\n")
+  exit 1
+end

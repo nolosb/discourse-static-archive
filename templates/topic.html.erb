@@ -1,0 +1,101 @@
+<article class="topic" itemscope itemtype="http://schema.org/DiscussionForumPosting">
+  <header class="topic-header">
+    <h1 class="topic-title" itemprop="name"><%= h(topic.title) %></h1>
+
+    <div class="topic-meta">
+      <% if topic.category %>
+        <%= category_badge(topic.category) %>
+      <% end %>
+
+      <% if topic.tags && !topic.tags.empty? %>
+        <div class="topic-tags">
+          <% topic.tags.each do |tag_name| %>
+            <%= tag_badge(tag_name) %>
+          <% end %>
+        </div>
+      <% end %>
+
+      <div class="topic-stats">
+        <span class="stat" title="Created"><%= format_date(topic.created_at) %></span>
+        <% if topic.closed? %>
+          <span class="topic-status topic-status--closed" title="Closed">Closed</span>
+        <% end %>
+        <% if topic.archived? %>
+          <span class="topic-status topic-status--archived" title="Archived">Archived</span>
+        <% end %>
+      </div>
+    </div>
+  </header>
+
+  <div class="post-stream">
+    <% posts.each do |post| %>
+    <div class="post" id="post_<%= post.post_number %>"
+         itemprop="<%= post.op? ? "articleBody" : "comment" %>"
+         <% unless post.op? %>itemscope itemtype="http://schema.org/Comment"<% end %>>
+
+      <div class="post-header">
+        <div class="post-avatar">
+          <%= avatar_html(post.user, size: 45) %>
+        </div>
+        <div class="post-author">
+          <span class="post-username" itemprop="author" itemscope itemtype="http://schema.org/Person">
+            <%= user_link(post.user) %>
+          </span>
+          <% if post.user&.title && !post.user.title.empty? %>
+            <span class="post-user-title"><%= h(post.user.title) %></span>
+          <% end %>
+        </div>
+        <div class="post-date">
+          <a href="#post_<%= post.post_number %>" title="<%= format_datetime(post.created_at) %>">
+            <time itemprop="datePublished" datetime="<%= post.created_at %>"><%= format_date(post.created_at) %></time>
+          </a>
+          <span class="post-number">#<%= post.post_number %></span>
+        </div>
+      </div>
+
+      <% if post.reply_to_post_number %>
+      <div class="post-reply-indicator">
+        <a href="#post_<%= post.reply_to_post_number %>">Replying to #<%= post.reply_to_post_number %></a>
+      </div>
+      <% end %>
+
+      <div class="post-body cooked" itemprop="text">
+        <%= post.cooked %>
+      </div>
+
+      <div class="post-footer">
+        <% if post.like_count && post.like_count > 0 %>
+        <span class="post-likes" title="<%= post.like_count %> likes">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d="M8 14s-5.5-3.5-5.5-7A3.5 3.5 0 0 1 8 4a3.5 3.5 0 0 1 5.5 3c0 3.5-5.5 7-5.5 7z"/>
+          </svg>
+          <%= post.like_count %>
+        </span>
+        <% end %>
+        <% if post.reply_count && post.reply_count > 0 %>
+        <span class="post-replies" title="<%= post.reply_count %> replies">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d="M6 9l-4 4V1h12v8H6z" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          </svg>
+          <%= post.reply_count %> <%= post.reply_count == 1 ? "reply" : "replies" %>
+        </span>
+        <% end %>
+      </div>
+    </div>
+    <% end %>
+  </div>
+
+  <% if total_pages > 1 %>
+  <nav class="pagination" role="navigation" aria-label="Post pages">
+    <% if page > 1 %>
+    <a href="<%= topic_page_url(topic, page - 1) %>" class="pagination-prev" rel="prev">Previous</a>
+    <% end %>
+
+    <span class="pagination-info">Page <%= page %> of <%= total_pages %></span>
+
+    <% if page < total_pages %>
+    <a href="<%= topic_page_url(topic, page + 1) %>" class="pagination-next" rel="next">Next</a>
+    <% end %>
+  </nav>
+  <% end %>
+</article>

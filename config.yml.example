@@ -1,0 +1,19 @@
+database:
+  name: discourse
+  host: localhost
+  port: 5432
+  user: discourse
+  password:
+
+output:
+  path: ./output
+  base_url: ""  # Leave empty for relative URLs, or set to https://archive.example.com
+
+discourse:
+  uploads_path: ""  # Path to Discourse public/uploads/ directory (copy from container first)
+  site_domain: ""   # Original site domain (for rewriting absolute URLs in posts)
+  avatars: letters  # Avatar mode: 'letters' (colored initials) or 'images' (uploaded avatars)
+
+pagination:
+  topics_per_page: 30
+  posts_per_page: 20

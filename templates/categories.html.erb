@@ -1,0 +1,34 @@
+<div class="categories-container">
+  <h1 class="page-title">Categories</h1>
+
+  <div class="category-list">
+    <% categories.each do |cat| %>
+    <div class="category-card">
+      <div class="category-card-header">
+        <h2 class="category-name">
+          <a href="<%= url_for(cat.url + "/index.html") %>"><span class="category-bullet" style="--cat-color: #<%= cat.color || "6b7280" %>" aria-hidden="true"></span><%= h(cat.name) %></a>
+        </h2>
+        <span class="category-topic-count"><%= format_number(cat.topic_count) %> topics</span>
+      </div>
+
+      <% if cat.description && !cat.description.empty? %>
+      <div class="category-description">
+        <p><%= cat.description %></p>
+      </div>
+      <% end %>
+
+      <% if cat.subcategories && !cat.subcategories.empty? %>
+      <div class="subcategory-list">
+        <% cat.subcategories.each do |sub| %>
+          <a href="<%= url_for(sub.url + "/index.html") %>" class="subcategory-link">
+            <span class="category-bullet" style="--cat-color: #<%= sub.color || cat.color || "6b7280" %>" aria-hidden="true"></span>
+            <%= h(sub.name) %>
+            <span class="subcategory-count"><%= format_number(sub.topic_count) %></span>
+          </a>
+        <% end %>
+      </div>
+      <% end %>
+    </div>
+    <% end %>
+  </div>
+</div>

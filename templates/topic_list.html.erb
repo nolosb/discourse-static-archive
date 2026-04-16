@@ -1,0 +1,89 @@
+<div class="topic-list-container">
+  <% if description && !description.empty? && page == 1 %>
+  <div class="list-description">
+    <p><%= description %></p>
+  </div>
+  <% end %>
+
+  <% if topics.empty? %>
+  <div class="empty-state">
+    <p>No topics found.</p>
+  </div>
+  <% else %>
+  <table class="topic-list" itemscope itemtype="http://schema.org/ItemList">
+    <thead>
+      <tr>
+        <th class="topic-list-header main-link">Topic</th>
+        <th class="topic-list-header replies">Replies</th>
+        <th class="topic-list-header views">Views</th>
+        <th class="topic-list-header activity">Activity</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% topics.each_with_index do |t, i| %>
+      <% is_pinned = t.pinned_in?(listing_category_id: listing_category_id) %>
+      <tr class="topic-list-item<%= " pinned" if is_pinned %><%= " closed" if t.closed? %><%= " archived" if t.archived? %>"
+          itemprop="itemListElement" itemscope itemtype="http://schema.org/ListItem">
+        <meta itemprop="position" content="<%= (page - 1) * 30 + i + 1 %>">
+        <td class="main-link">
+          <div class="topic-title-row">
+            <% if is_pinned %>
+              <span class="topic-pin" title="Pinned" aria-label="Pinned">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                  <path d="M9.828.722a.5.5 0 0 1 .354.146l4.95 4.95a.5.5 0 0 1-.707.707l-.71-.71-3.18 3.18a5 5 0 0 1-1.413 1.005L7.929 13.5a.5.5 0 0 1-.854-.354l.05-3.536-3.536.05a.5.5 0 0 1-.354-.854L6.735 6.61a5 5 0 0 1 1.005-1.413l3.18-3.18-.71-.71a.5.5 0 0 1 .146-.354l.472-.472z"/>
+                </svg>
+              </span>
+            <% end %>
+            <% if t.closed? %>
+              <span class="topic-closed-icon" title="Closed" aria-label="Closed">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                  <path d="M8 1a4 4 0 0 0-4 4v3H3a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1h-1V5a4 4 0 0 0-4-4zm2 7H6V5a2 2 0 1 1 4 0v3z"/>
+                </svg>
+              </span>
+            <% end %>
+            <a href="<%= url_for(t.url + "/index.html") %>" class="topic-link" itemprop="url">
+              <span itemprop="name"><%= h(t.title) %></span>
+            </a>
+          </div>
+          <div class="topic-detail-row">
+            <% if t.category %>
+              <%= category_badge(t.category) %>
+            <% end %>
+            <% if t.tags && !t.tags.empty? %>
+              <span class="topic-tags-inline">
+                <% t.tags.each do |tag_name| %>
+                  <%= tag_badge(tag_name) %>
+                <% end %>
+              </span>
+            <% end %>
+          </div>
+        </td>
+        <td class="replies" title="<%= t.posts_count.to_i - 1 %> replies">
+          <%= format_number(t.posts_count.to_i - 1) %>
+        </td>
+        <td class="views" title="<%= t.views %> views">
+          <%= format_number(t.views) %>
+        </td>
+        <td class="activity" title="<%= format_date(t.bumped_at || t.created_at) %>">
+          <%= time_ago(t.bumped_at || t.created_at) %>
+        </td>
+      </tr>
+      <% end %>
+    </tbody>
+  </table>
+  <% end %>
+
+  <% if total_pages > 1 %>
+  <nav class="pagination" role="navigation" aria-label="Topic list pages">
+    <% if page > 1 %>
+    <a href="<%= pagination_url(base_path, page - 1) %>" class="pagination-prev" rel="prev">Previous</a>
+    <% end %>
+
+    <span class="pagination-info">Page <%= page %> of <%= total_pages %></span>
+
+    <% if page < total_pages %>
+    <a href="<%= pagination_url(base_path, page + 1) %>" class="pagination-next" rel="next">Next</a>
+    <% end %>
+  </nav>
+  <% end %>
+</div>

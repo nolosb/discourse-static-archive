@@ -1,0 +1,35 @@
+<div class="user-profile">
+  <header class="user-header">
+    <div class="user-avatar-large">
+      <%= avatar_html(user, size: 96) %>
+    </div>
+    <div class="user-info">
+      <h1 class="user-display-name"><%= h(user.display_name) %></h1>
+      <% if user.name && !user.name.empty? && user.name != user.username %>
+      <span class="user-username">@<%= h(user.username) %></span>
+      <% end %>
+      <% if user.title && !user.title.empty? %>
+      <span class="user-title"><%= h(user.title) %></span>
+      <% end %>
+      <div class="user-meta">
+        <span>Joined <%= format_date(user.created_at) %></span>
+        <span>Trust level: <%= user.trust_level %></span>
+      </div>
+    </div>
+  </header>
+
+  <% if recent_topics && !recent_topics.empty? %>
+  <section class="user-topics">
+    <h2>Recent Topics</h2>
+    <ul class="user-topic-list">
+      <% recent_topics.each do |t| %>
+      <li>
+        <a href="<%= url_for(t.url + "/index.html") %>"><%= h(t.title) %></a>
+        <% if t.category %><%= category_badge(t.category) %><% end %>
+        <time><%= format_date(t.created_at) %></time>
+      </li>
+      <% end %>
+    </ul>
+  </section>
+  <% end %>
+</div>

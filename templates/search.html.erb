@@ -1,0 +1,26 @@
+<div class="search-container">
+  <h1 class="page-title">Search</h1>
+
+  <div id="search"></div>
+
+  <noscript>
+    <p class="search-noscript">Search requires JavaScript to be enabled.</p>
+  </noscript>
+</div>
+
+<link href="<%= url_for("/pagefind/pagefind-ui.css") %>" rel="stylesheet">
+<script src="<%= url_for("/pagefind/pagefind-ui.js") %>"></script>
+<script>
+  window.addEventListener("DOMContentLoaded", function() {
+    if (typeof PagefindUI !== "undefined") {
+      new PagefindUI({
+        element: "#search",
+        showSubResults: true,
+        showImages: false,
+      });
+    } else {
+      document.getElementById("search").innerHTML =
+        '<p class="search-unavailable">Search index not yet generated. Run <code>npx pagefind --site ./output</code> to build it.</p>';
+    }
+  });
+</script>
